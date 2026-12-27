@@ -1,0 +1,6 @@
+{
+  "name": "PAANIPULSE",
+  "description": "A civic-tech water supply, quality, distribution, and forecasting intelligence platform built on an illustrative municipal reference network.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

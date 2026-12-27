@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Private operator workspace storing watched wards, forecast simulation scenario, and demo seed state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "watchedWardIds": {
+          "type": "array",
+          "description": "Bounded list of up to 20 watched ward identifiers."
+        },
+        "populationGrowthPct": {
+          "type": "number"
+        },
+        "rainfallAnomalyPct": {
+          "type": "number"
+        },
+        "leakRecoveryPct": {
+          "type": "number"
+        },
+        "demoSeeded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "watchedWardIds",
+        "populationGrowthPct",
+        "rainfallAnomalyPct",
+        "leakRecoveryPct",
+        "demoSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CitizenReport": {
+      "title": "CitizenReport",
+      "description": "Civic water incident report with explicit field-verification state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketNumber": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^PP-[0-9]{1,8}$"
+        },
+        "wardId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wardName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Pipe Leak",
+            "Low Pressure",
+            "Water Quality",
+            "Valve Fault",
+            "Unmetered Tap",
+            "Overflow"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Open", "Assigned", "In Progress", "Resolved"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "reporterName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "assignedCrew": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "resolutionNotes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "coordX": {
+          "type": "number"
+        },
+        "coordY": {
+          "type": "number"
+        },
+        "fieldVerified": {
+          "type": "boolean"
+        },
+        "fieldVerifiedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "fieldVerifiedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ticketNumber",
+        "wardId",
+        "wardName",
+        "category",
+        "severity",
+        "status",
+        "title",
+        "location",
+        "description",
+        "reporterName",
+        "assignedCrew",
+        "resolutionNotes",
+        "coordX",
+        "coordY",
+        "fieldVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OverheadTank": {
+      "title": "OverheadTank",
+      "description": "Overhead tank level reading and valve schedule override.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "wardId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wardName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "zone": {
+          "type": "string",
+          "enum": ["North", "Central", "East", "South", "West"]
+        },
+        "capacityMl": {
+          "type": "number"
+        },
+        "levelPct": {
+          "type": "number"
+        },
+        "inflowLps": {
+          "type": "number"
+        },
+        "outflowLps": {
+          "type": "number"
+        },
+        "valveMode": {
+          "type": "string",
+          "enum": ["Auto Schedule", "Open", "Throttled", "Maintenance"]
+        },
+        "nextScheduledAction": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lastInspection": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "wardId",
+        "wardName",
+        "zone",
+        "capacityMl",
+        "levelPct",
+        "inflowLps",
+        "outflowLps",
+        "valveMode",
+        "nextScheduledAction",
+        "lastInspection",
+        "notes",
+        "x",
+        "y",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-managed administrator role marker.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": ["enabled"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Owner-isolated workspace preferences and forecast scenario parameters."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CitizenReport" },
+      "description": "Owner-isolated citizen water issue reports and field-verification audit records."
+    },
+    "/users/{userId}/tanks/{tankId}": {
+      "schema": { "$ref": "#/entities/OverheadTank" },
+      "description": "Owner-isolated overhead tank level logs and valve control states."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Read-only admin membership markers managed outside client SDKs."
+    }
+  }
+}

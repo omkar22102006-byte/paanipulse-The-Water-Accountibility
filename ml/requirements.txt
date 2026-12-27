@@ -1,0 +1,5 @@
+# PAANIPULSE Water Intelligence Engine dependencies
+# Install in a Python 3.10+ environment for full Scikit-learn execution:
+#   pip install -r ml/requirements.txt
+numpy>=1.26.0
+scikit-learn>=1.4.0

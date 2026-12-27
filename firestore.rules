@@ -1,0 +1,339 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'omkar22102006@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (No existing() or diff() inside helpers)
+    // -------------------------------------------------------------------------
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'watchedWardIds',
+          'populationGrowthPct',
+          'rainfallAnomalyPct',
+          'leakRecoveryPct',
+          'demoSeeded',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'watchedWardIds',
+          'populationGrowthPct',
+          'rainfallAnomalyPct',
+          'leakRecoveryPct',
+          'demoSeeded',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.watchedWardIds is list &&
+        data.watchedWardIds.size() <= 20 &&
+        (data.watchedWardIds.size() == 0 || (data.watchedWardIds[0] is string && data.watchedWardIds[0].size() <= 32)) &&
+        data.populationGrowthPct is number &&
+        data.populationGrowthPct >= 0 && data.populationGrowthPct <= 10 &&
+        data.rainfallAnomalyPct is number &&
+        data.rainfallAnomalyPct >= -35 && data.rainfallAnomalyPct <= 25 &&
+        data.leakRecoveryPct is number &&
+        data.leakRecoveryPct >= 0 && data.leakRecoveryPct <= 50 &&
+        data.demoSeeded is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReport(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'ticketNumber',
+          'wardId',
+          'wardName',
+          'category',
+          'severity',
+          'status',
+          'title',
+          'location',
+          'description',
+          'reporterName',
+          'assignedCrew',
+          'resolutionNotes',
+          'coordX',
+          'coordY',
+          'fieldVerified',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'ticketNumber',
+          'wardId',
+          'wardName',
+          'category',
+          'severity',
+          'status',
+          'title',
+          'location',
+          'description',
+          'reporterName',
+          'assignedCrew',
+          'resolutionNotes',
+          'coordX',
+          'coordY',
+          'fieldVerified',
+          'fieldVerifiedBy',
+          'fieldVerifiedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ticketNumber is string &&
+        data.ticketNumber.size() <= 32 &&
+        data.ticketNumber.matches('^PP-[0-9]{1,8}$') &&
+        data.wardId is string &&
+        data.wardId.size() <= 32 &&
+        data.wardId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.wardName is string && data.wardName.size() <= 80 &&
+        data.category in [
+          'Pipe Leak',
+          'Low Pressure',
+          'Water Quality',
+          'Valve Fault',
+          'Unmetered Tap',
+          'Overflow'
+        ] &&
+        data.severity in ['Low', 'Medium', 'High', 'Critical'] &&
+        data.status in ['Open', 'Assigned', 'In Progress', 'Resolved'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 200 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.reporterName is string && data.reporterName.size() <= 100 &&
+        data.assignedCrew is string && data.assignedCrew.size() <= 80 &&
+        data.resolutionNotes is string && data.resolutionNotes.size() <= 600 &&
+        data.coordX is number && data.coordX >= -1000 && data.coordX <= 5000 &&
+        data.coordY is number && data.coordY >= -1000 && data.coordY <= 5000 &&
+        data.fieldVerified is bool &&
+        (!('fieldVerifiedBy' in data) || data.fieldVerifiedBy == null || (data.fieldVerifiedBy is string && data.fieldVerifiedBy.size() <= 100)) &&
+        (!('fieldVerifiedAt' in data) || data.fieldVerifiedAt == null || (data.fieldVerifiedAt is string && data.fieldVerifiedAt.size() <= 64)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTank(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'wardId',
+          'wardName',
+          'zone',
+          'capacityMl',
+          'levelPct',
+          'inflowLps',
+          'outflowLps',
+          'valveMode',
+          'nextScheduledAction',
+          'lastInspection',
+          'notes',
+          'x',
+          'y',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'wardId',
+          'wardName',
+          'zone',
+          'capacityMl',
+          'levelPct',
+          'inflowLps',
+          'outflowLps',
+          'valveMode',
+          'nextScheduledAction',
+          'lastInspection',
+          'notes',
+          'x',
+          'y',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.wardId is string && data.wardId.size() <= 32 && data.wardId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.wardName is string && data.wardName.size() <= 80 &&
+        data.zone in ['North', 'Central', 'East', 'South', 'West'] &&
+        data.capacityMl is number && data.capacityMl > 0 && data.capacityMl <= 500 &&
+        data.levelPct is number && data.levelPct >= 0 && data.levelPct <= 100 &&
+        data.inflowLps is number && data.inflowLps >= 0 && data.inflowLps <= 5000 &&
+        data.outflowLps is number && data.outflowLps >= 0 && data.outflowLps <= 5000 &&
+        data.valveMode in ['Auto Schedule', 'Open', 'Throttled', 'Maintenance'] &&
+        data.nextScheduledAction is string && data.nextScheduledAction.size() <= 120 &&
+        data.lastInspection is string && data.lastInspection.size() <= 32 &&
+        data.notes is string && data.notes.size() <= 400 &&
+        data.x is number && data.x >= -1000 && data.x <= 5000 &&
+        data.y is number && data.y >= -1000 && data.y <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Admin markers (read-only self-check, no client writes)
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Owner-Isolated Operator Workspaces
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidWorkspace(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidWorkspace(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'watchedWardIds',
+          'populationGrowthPct',
+          'rainfallAnomalyPct',
+          'leakRecoveryPct',
+          'demoSeeded',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin();
+
+      // Subcollection: Citizen Reports
+      match /reports/{reportId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(reportId) &&
+          isValidReport(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isOwner(userId) || isAdmin()) &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(reportId) &&
+          isValidReport(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              existing().status != 'Resolved' &&
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status',
+                  'assignedCrew',
+                  'resolutionNotes',
+                  'updatedAt'
+                ]) ||
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'fieldVerified',
+                  'fieldVerifiedBy',
+                  'fieldVerifiedAt',
+                  'updatedAt'
+                ])
+              )
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: Overhead Tanks & Valve Controls
+      match /tanks/{tankId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(tankId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(tankId) &&
+          isValidTank(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isOwner(userId) || isAdmin()) &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(tankId) &&
+          isValidTank(incoming(), userId) &&
+          (isOwner(userId) || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'levelPct',
+            'valveMode',
+            'notes',
+            'lastInspection',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(tankId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

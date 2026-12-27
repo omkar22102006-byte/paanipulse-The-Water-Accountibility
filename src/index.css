@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-abyss-950: #060E1A;
+  --color-abyss-900: #091526;
+  --color-abyss-850: #0D1C31;
+  --color-abyss-800: #11243E;
+  --color-abyss-750: #162E4D;
+  --color-abyss-700: #1D3A5F;
+
+  --color-aqua-300: #67E8F9;
+  --color-aqua-400: #22D3EE;
+  --color-aqua-500: #06B6D4;
+  --color-aqua-600: #0891B2;
+
+  --color-ink-100: #F0F6FC;
+  --color-ink-200: #C8D7E8;
+  --color-ink-300: #94A9C3;
+  --color-ink-400: #6B829E;
+  --color-ink-500: #4C637E;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #060E1A;
+    color: #EBF3FA;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #22D3EE;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-panel {
+  background-color: #0D1C31;
+  border: 1px solid rgba(148, 197, 232, 0.12);
+}
+
+.surface-panel-elevated {
+  background-color: #11243E;
+  border: 1px solid rgba(148, 197, 232, 0.16);
+}
+
+.hairline-b {
+  border-bottom: 1px solid rgba(148, 197, 232, 0.11);
+}
+
+.hairline-t {
+  border-top: 1px solid rgba(148, 197, 232, 0.11);
+}
+
+.hairline-r {
+  border-right: 1px solid rgba(148, 197, 232, 0.11);
+}
+
+.hairline-l {
+  border-left: 1px solid rgba(148, 197, 232, 0.11);
+}
+
+.map-grid-bg {
+  background-color: #071120;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Crisp custom scrollbars for dark navy surfaces */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060E1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1C3554;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #274870;
+}
+
+/* Range slider refined aqua styling */
+input[type='range'].aqua-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #1B3452;
+  outline: none;
+}
+
+input[type='range'].aqua-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #22D3EE;
+  border: 2px solid #060E1A;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].aqua-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].aqua-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #22D3EE;
+  border: 2px solid #060E1A;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
